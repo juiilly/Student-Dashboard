@@ -21,17 +21,27 @@ npm run dev
 Create a Supabase project, open the SQL editor, and run `supabase/seed.sql`. Then place your values in `.env.local`:
 
 ```bash
-NEXT_PUBLIC_SUPABASE_URL=https://your-project-ref.supabase.co
-NEXT_PUBLIC_SUPABASE_ANON_KEY=your-anon-key
+SUPABASE_URL=https://your-project-ref.supabase.co
+SUPABASE_ANON_KEY=your-anon-key
 ```
 
 ## Architecture Notes
 
-`app/page.tsx` is a Server Component that streams the dashboard through a `Suspense` boundary. `components/dashboard-shell.tsx` calls `fetchCourses()` on the server, so course data is fetched before the motion UI receives a typed serializable payload.
+`app/page.tsx` is a Server Component that streams the dashboard through a `Suspense` boundary. `components/dashboard-shell.tsx` calls `fetchCourses()` on the server, so course data is fetched before the motion UI receives a typed serializable payload. The Supabase client lives in `lib/supabase-server.ts` and is protected with `server-only`.
 
-Framer Motion is isolated to client components: `AnimatedBentoGrid`, `CourseCard`, `ActivityTile`, and `Sidebar`. Entrance and hover effects use `transform` and `opacity`, while the progress bars animate with `scaleX` instead of width to avoid layout shifts.
+Framer Motion is isolated to client components: `AnimatedBentoGrid`, `HeroTile`, `CourseCard`, `ActivityTile`, `CourseStatusTile`, and `Sidebar`. Entrance and hover effects use `transform` and `opacity`, while the progress bars animate with `scaleX` instead of width to avoid layout shifts. The sidebar active state uses a shared `layoutId` highlight for snap-style navigation feedback.
 
-If Supabase credentials are missing or the query fails, the app renders seeded preview courses plus an error tile. That keeps the prototype reviewable while making the required environment setup explicit.
+If Supabase credentials are missing or the query fails, the app renders the rest of the dashboard plus an error tile. Dynamic course cards are only rendered from Supabase rows, so the course area remains faithful to the assignment requirement.
+
+## Responsive Behavior
+
+- Desktop: fixed left sidebar and four-column Bento grid.
+- Tablet: icon-only left navigation and two-column grid.
+- Mobile: bottom navigation and single-column Bento stack.
+
+## Deployment
+
+Deploy on Vercel and add `SUPABASE_URL` and `SUPABASE_ANON_KEY` as environment variables. The Supabase table must have the public read policy from `supabase/seed.sql` for anon-key reads to work.
 
 ## Data Model
 

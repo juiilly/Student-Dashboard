@@ -18,21 +18,25 @@ export function Sidebar() {
 
   return (
     <>
-      <nav
+      <aside
         aria-label="Primary"
-        className={`fixed left-4 top-5 z-40 hidden h-[calc(100vh-2.5rem)] rounded-lg border border-white/10 bg-black/35 p-3 shadow-glow backdrop-blur-xl md:flex md:flex-col md:justify-between ${
+        className={`fixed left-4 top-5 z-40 hidden h-[calc(100vh-2.5rem)] overflow-hidden rounded-lg border border-white/10 bg-black/35 p-3 shadow-glow backdrop-blur-xl md:flex md:flex-col md:justify-between ${
           collapsed ? "w-16" : "w-16 lg:w-72"
-        } transition-[width] duration-300 ease-out lg:left-5`}
+        } lg:left-5`}
       >
-        <div>
+        <nav aria-label="Primary navigation">
           <header className="flex h-12 items-center justify-between gap-2 px-1">
             <div className="flex min-w-0 items-center gap-3">
               <div className="grid size-10 shrink-0 place-items-center rounded-lg border border-ion/25 bg-ion/10 text-sm font-semibold text-ion">
                 SD
               </div>
-              <span className={`truncate text-sm font-semibold text-white ${collapsed ? "hidden" : "hidden lg:block"}`}>
+              <motion.span
+                animate={{ opacity: collapsed ? 0 : 1, x: collapsed ? -8 : 0 }}
+                transition={{ type: "spring", stiffness: 360, damping: 30 }}
+                className="hidden truncate text-sm font-semibold text-white lg:block"
+              >
                 Student Dashboard
-              </span>
+              </motion.span>
             </div>
             <button
               type="button"
@@ -65,19 +69,30 @@ export function Sidebar() {
                       />
                     ) : null}
                     <Icon className="relative z-10 size-5 shrink-0" aria-hidden="true" />
-                    <span className={`relative z-10 truncate ${collapsed ? "hidden" : "hidden lg:block"}`}>{label}</span>
+                    <motion.span
+                      animate={{ opacity: collapsed ? 0 : 1, x: collapsed ? -8 : 0 }}
+                      transition={{ type: "spring", stiffness: 360, damping: 30 }}
+                      className="relative z-10 hidden truncate lg:block"
+                    >
+                      {label}
+                    </motion.span>
                   </button>
                 </li>
               );
             })}
           </ul>
-        </div>
+        </nav>
 
-        <section className={`rounded-lg border border-white/10 bg-white/[0.04] p-3 ${collapsed ? "hidden" : "hidden lg:block"}`}>
+        <motion.section
+          animate={{ opacity: collapsed ? 0 : 1, y: collapsed ? 8 : 0 }}
+          transition={{ type: "spring", stiffness: 360, damping: 30 }}
+          className="hidden rounded-lg border border-white/10 bg-white/[0.04] p-3 lg:block"
+          aria-hidden={collapsed}
+        >
           <p className="text-xs text-slate-500">This week</p>
           <p className="mt-1 text-lg font-semibold text-white">8.4h learned</p>
-        </section>
-      </nav>
+        </motion.section>
+      </aside>
 
       <nav
         aria-label="Mobile primary"
